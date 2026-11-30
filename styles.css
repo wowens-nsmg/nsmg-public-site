@@ -305,3 +305,26 @@ footer.site-footer nav { display: flex; flex-direction: column; gap: 6px; }
   .facts { grid-template-columns: minmax(0, 1fr); }
   .vbar { flex-direction: column; gap: 2px; }
 }
+
+/* Upcoming live sessions (home and Live & CE; data in _build/live_sessions.json) */
+.sessions { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; }
+.session { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 20px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+.session[hidden] { display: none; }
+.sdate { background: var(--navy); color: #fff; border-radius: 10px; border-top: 3px solid var(--gold); text-align: center; padding: 8px 4px; line-height: 1.1; }
+.sdate span { display: block; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--on-navy); }
+.sdate b { display: block; font: 700 30px/1 var(--heading); color: var(--gold); margin: 3px 0; }
+.session.quiet .sdate { background: var(--tint); border-top-color: var(--line); }
+.session.quiet .sdate b { color: var(--slate); font-size: 22px; padding: 10px 0; }
+.stag { margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }
+.stag.members { color: var(--slate); }
+.session h3 { margin: 0 0 4px; }
+.smeta { margin: 0; color: var(--muted); }
+.sact { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.sact .btn { min-width: 140px; }
+.badge { display: inline-block; border: 1.5px solid var(--navy); color: var(--navy); border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+.slink { font-size: 15px; font-weight: 700; color: var(--navy); }
+@media (max-width: 560px) {
+  .session { grid-template-columns: 60px minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .sact { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .sact .btn { width: 100%; }
+}

@@ -34,6 +34,102 @@ C_H = [sum(m['h'] for m in MODS[i * 6:i * 6 + 6]) for i in range(3)]
 
 STAR = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.6 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z" fill="#D4A017"/></svg>'
 
+# ---------------------------------------------------------------- UPCOMING LIVE SESSIONS
+# Data: _build/live_sessions.json, refreshed from Salesforce by sync_live_sessions.py (or edited by hand).
+# Times are stored and shown in Eastern. Sessions that have ended at build time are dropped; in the browser,
+# a small script also hides sessions that end after the build and brings forward the next one in the series.
+LIVE_DATA = json.load(open(os.path.join(HERE, 'live_sessions.json')))
+SERIES_UI = {  # series -> (slug, tag line, members only)
+    'Grand Rounds': ('grand-rounds', 'Free · Open to all clinicians', False),
+    'CE Live': ('ce-live', 'Live CE program', False),
+    'Weekly Webinar': ('weekly-webinar', 'For NSMG members', True),
+}
+ONE_AT_A_TIME = ('grand-rounds', 'weekly-webinar')
+
+
+def _clock(t):
+    return t.strftime('%I:%M').lstrip('0'), t.strftime('%p')
+
+
+def _time_range(a, b):
+    (ta, pa), (tb, pb) = _clock(a), _clock(b)
+    return f'{ta}–{tb} {pb}' if pa == pb else f'{ta} {pa}–{tb} {pb}'
+
+
+def upcoming_sessions():
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    rows = [s for s in LIVE_DATA['sessions'] if s['series'] in SERIES_UI and datetime.fromisoformat(s['end']) > now]
+    return sorted(rows, key=lambda s: s['start'])
+
+
+def upcoming_html(cal, membership, tint=False):
+    from datetime import datetime
+    rows, shown = '', set()
+    sessions = upcoming_sessions()
+    for s in sessions:
+        slug, tag, members = SERIES_UI[s['series']]
+        a, b = datetime.fromisoformat(s['start']), datetime.fromisoformat(s['end'])
+        hidden = ' hidden' if slug in ONE_AT_A_TIME and slug in shown else ''
+        shown.add(slug)
+        meta = [f'<time datetime="{E(s["start"])}">{a:%A, %B} {a.day}, {a.year}</time>', f'{_time_range(a, b)} ET']
+        if s.get('ce_hours'):
+            meta.append(f'{s["ce_hours"]:g} CE hour' + ('' if s['ce_hours'] == 1 else 's'))
+        if slug == 'weekly-webinar':
+            meta.append('Every Tuesday')
+        act = (f'<span class="badge">Members only</span><a class="slink" href="{E(membership)}">Become a member</a>' if members
+               else f'<a class="btn gold" href="{cal}">Register</a>')
+        rows += f'''
+   <li class="session" data-series="{slug}" data-end="{E(s['end'])}"{hidden}>
+    <div class="sdate" aria-hidden="true"><span>{a:%b}</span><b>{a.day}</b><span>{a:%a}</span></div>
+    <div class="sbody"><p class="stag{' members' if members else ''}">{E(tag)}</p><h3>{E(s['title'])}</h3><p class="smeta">{' · '.join(meta)}</p></div>
+    <div class="sact">{act}</div>
+   </li>'''
+    if not any(s['series'] == 'CE Live' for s in sessions):
+        rows += f'''
+   <li class="session quiet">
+    <div class="sdate" aria-hidden="true"><b>CE</b></div>
+    <div class="sbody"><p class="stag">Live CE program</p><h3>Live CE programs</h3><p class="smeta">No live CE programs are scheduled right now. New programs are posted on the portal calendar.</p></div>
+    <div class="sact"><a class="slink" href="{cal}">See the calendar</a></div>
+   </li>'''
+    return f'''
+<section class="band{' tintband' if tint else ''} upcoming" id="upcoming">
+ <div class="wrap">
+  <p class="eyebrow">Next on the calendar</p>
+  <h2>Upcoming live sessions</h2>
+  <p class="sub">Clinical Grand Rounds is free and open to all clinicians. Register on the NSMG Member Portal calendar. Times are Eastern.</p>
+  <ol class="sessions">{rows}
+  </ol>
+  <p class="note sessions-empty" hidden>New dates are posted on the portal calendar.</p>
+  <p class="note"><a href="{cal}">See the full calendar</a></p>
+ </div>
+</section>
+<script>
+// Hide sessions that have ended since the page was built, then show the next one in each one-at-a-time series.
+(function(){{
+  var now=Date.now();
+  document.querySelectorAll('.sessions').forEach(function(ol){{
+    ol.querySelectorAll('.session[data-end]').forEach(function(r){{if(Date.parse(r.getAttribute('data-end'))<=now)r.remove();}});
+    ['grand-rounds','weekly-webinar'].forEach(function(s){{
+      var r=ol.querySelectorAll('.session[data-series="'+s+'"]');
+      if(r.length&&![].some.call(r,function(x){{return !x.hidden;}}))r[0].hidden=false;
+    }});
+    if(!ol.querySelector('.session:not([hidden])')){{var e=ol.parentNode.querySelector('.sessions-empty');if(e)e.hidden=false;}}
+  }});
+}})();
+</script>'''
+
+
+def upcoming_ld():
+    """schema.org Events for the free Grand Rounds and live CE sessions (not the members-only webinar)."""
+    return [{'@context': 'https://schema.org', '@type': 'Event', 'name': f'NSMG {s["title"]}' if s['series'] == 'Grand Rounds' else s['title'],
+             'startDate': s['start'], 'endDate': s['end'], 'eventStatus': 'https://schema.org/EventScheduled',
+             'eventAttendanceMode': 'https://schema.org/OnlineEventAttendanceMode',
+             'location': {'@type': 'VirtualLocation', 'url': LIVE_CAL}, 'organizer': PROVIDER,
+             **({'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'url': LIVE_CAL, 'price': '0', 'priceCurrency': 'USD'}}
+                if s['series'] == 'Grand Rounds' else {'offers': {'@type': 'Offer', 'url': LIVE_CAL}})}
+            for s in upcoming_sessions() if s['series'] in ('Grand Rounds', 'CE Live')]
+
 
 def ld(obj):
     return '<script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, indent=1) + '\n</script>'
@@ -211,7 +307,7 @@ home_body = f'''
   <div class="logocard"><img src="images/nsmg-logo.png" alt="National Spine Management Group logo" width="160" height="190"><p>National Spine Management Group</p><small>Leaders in Academic Spinal Care</small></div>
  </div>
 </section>
-
+{upcoming_html(LIVE_CAL, MEMBERSHIP, tint=True)}
 <section class="band" id="live">
  <div class="wrap">
   <p class="eyebrow">Live sessions &amp; CE</p>
@@ -630,6 +726,7 @@ live_body = f'''
   <div class="btns"><a class="btn gold" href="{LIVE_CAL}">See upcoming sessions &amp; register</a><a class="btn ghost" href="{E(MEMBERSHIP)}">Become a member</a></div>
  </div>
 </section>
+{upcoming_html(LIVE_CAL, MEMBERSHIP)}
 
 <section class="band tintband">
  <div class="wrap">
@@ -684,7 +781,7 @@ live_ld = {'@context': 'https://schema.org', '@type': 'EventSeries', '@id': LIVE
            'offers': {'@type': 'Offer', 'url': LIVE_CAL, 'price': '0', 'priceCurrency': 'USD'}}
 live = page('live-ce/index.html', 'Live Sessions & CE | Clinical Grand Rounds and Weekly Webinar | NSMG',
             'Free Clinical Grand Rounds for all clinicians on the 4th Tuesday of each month, 7–8 PM ET on Zoom (1 CE hour), the NSMG Weekly Webinar for members, live CE programs and the 2027 National Conference.',
-            live_body, [live_ld, crumbs_ld([('Home', SITE + '/'), ('Live & CE', LIVE_URL)])], 'live')
+            live_body, [live_ld, *upcoming_ld(), crumbs_ld([('Home', SITE + '/'), ('Live & CE', LIVE_URL)])], 'live')
 
 # ---------------------------------------------------------------- ABOUT
 ABOUT_URL = SITE + '/about/'
