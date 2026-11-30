@@ -205,7 +205,6 @@ home_body = f'''
    <div class="btns">
     <a class="btn gold" href="{LOGIN}">Member Login</a>
     <a class="btn ghost" href="live-ce/">Live sessions &amp; CE</a>
-    <a class="btn ghost" href="{PORTAL}">Visit the Member Portal</a>
     <a class="btn ghost" href="{SCHED}">Schedule a Consultation</a>
    </div>
   </div>
