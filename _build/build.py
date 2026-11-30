@@ -13,6 +13,10 @@ LOGIN = 'https://nsmg.my.site.com/nsmg/s/login'
 SCHED = 'https://nsmg.my.site.com/schedule/s/flow/CreateAppointment'
 AIC_PORTAL = 'https://nsmg.my.site.com/nsmg/s/advanced-imaging-certification'
 FS_PORTAL = 'https://nsmg.my.site.com/nsmg/s/fellowship-in-spine-management'
+# Live sessions: the portal's ILT calendar (Grand Rounds, Weekly Webinar, live CE), and the General Membership
+# checkout page (same link as the portal homepage "Join Now" button).
+LIVE_CAL = 'https://nsmg.my.site.com/nsmg/s/learning-calendar'
+MEMBERSHIP = 'https://nsmg.my.site.com/nsmg/s/learning-plan-detail-standard?ltui__urlRecordId=a2sRc00000lFIcfIAG'
 # 2027 National Conference links, copied from the portal homepage components (nsmgConferenceCard buttonUrl / hotelUrl).
 # The portal stores the registration link as a site path; the portal base is prefixed here.
 CONF_REGISTER = 'https://nsmg.my.site.com/nsmg/s/learning-activity-detail-standard?ltui__urlRecordId=a1jRc000006eNwvIAE&ltui__urlRedirect=learning-activity-detail-standard'
@@ -119,6 +123,7 @@ def page(path, title, desc, body, lds, active='', not_found=False):
      <a href="{root}fellowship-in-spine-management/"{cur('fs')}>Fellowship in Spine Management</a>
     </div>
    </details>
+   <a href="{root}live-ce/"{cur('live')}>Live &amp; CE</a>
    <a href="{root}national-conference/"{cur('conf')}>Conference</a>
    <a href="{root}about/"{cur('about')}>About</a>
    <a href="{root}contact/"{cur('contact')}>Contact</a>
@@ -144,6 +149,7 @@ def page(path, title, desc, body, lds, active='', not_found=False):
   <nav aria-label="Footer">
    <a href="{root}advanced-imaging-certification/">Advanced Imaging Certification</a>
    <a href="{root}fellowship-in-spine-management/">Fellowship in Spine Management</a>
+   <a href="{root}live-ce/">Live &amp; CE</a>
    <a href="{root}national-conference/">2027 National Conference</a>
    <a href="{root}about/">About Dr. Owens</a>
    <a href="{root}contact/">Contact</a>
@@ -198,11 +204,26 @@ home_body = f'''
    <p class="lede">Clinical training, documentation that holds up to scrutiny, and referral relationships with attorneys and physicians — taught as one system by National Spine Management Group.</p>
    <div class="btns">
     <a class="btn gold" href="{LOGIN}">Member Login</a>
+    <a class="btn ghost" href="live-ce/">Live sessions &amp; CE</a>
     <a class="btn ghost" href="{PORTAL}">Visit the Member Portal</a>
     <a class="btn ghost" href="{SCHED}">Schedule a Consultation</a>
    </div>
   </div>
   <div class="logocard"><img src="images/nsmg-logo.png" alt="National Spine Management Group logo" width="160" height="190"><p>National Spine Management Group</p><small>Leaders in Academic Spinal Care</small></div>
+ </div>
+</section>
+
+<section class="band" id="live">
+ <div class="wrap">
+  <p class="eyebrow">Live sessions &amp; CE</p>
+  <h2>Learn live with NSMG</h2>
+  <p class="sub">Clinical Grand Rounds is free and open to all clinicians. Members also join the NSMG Weekly Webinar.</p>
+  <div class="how">
+   <div><b>Free</b><h3><a href="live-ce/#grand-rounds">Clinical Grand Rounds</a></h3><p>4th Tuesday of each month · 7:00–8:00 PM ET on Zoom · 1 CE hour</p></div>
+   <div><b>Members</b><h3><a href="live-ce/#weekly-webinar">NSMG Weekly Webinar</a></h3><p>Tuesdays · 12:30–1:00 PM ET</p></div>
+   <div><b>March 5–7</b><h3><a href="national-conference/">2027 National Conference</a></h3><p>Fort Lauderdale, FL</p></div>
+  </div>
+  <div class="btns"><a class="btn navy" href="live-ce/">See live sessions &amp; CE</a></div>
  </div>
 </section>
 
@@ -597,6 +618,75 @@ conf = page('national-conference/index.html', '2027 NSMG National Conference | M
             'The 2027 National Spine Management Group National Conference, March 5–7, 2027 in Fort Lauderdale, FL. Open to members and non-member doctors. Register and book the discounted hotel room.',
             conf_body, [conf_ld, crumbs_ld([('Home', SITE + '/'), ('2027 National Conference', CONF_URL)])], 'conf')
 
+# ---------------------------------------------------------------- LIVE & CE
+LIVE_URL = SITE + '/live-ce/'
+live_body = f'''
+<section class="hero band">
+ <div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../">Home</a> › Live &amp; CE</nav>
+  <p class="kicker">Live &amp; CE</p>
+  <h1>Live sessions and continuing education</h1>
+  <p class="lede big">Clinical Grand Rounds, the NSMG Weekly Webinar, live CE programs and the 2027 National Conference.</p>
+  <p class="lede">Clinical Grand Rounds is free and open to all clinicians. Upcoming sessions and registration are on the NSMG Member Portal calendar.</p>
+  <div class="btns"><a class="btn gold" href="{LIVE_CAL}">See upcoming sessions &amp; register</a><a class="btn ghost" href="{E(MEMBERSHIP)}">Become a member</a></div>
+ </div>
+</section>
+
+<section class="band tintband">
+ <div class="wrap">
+  <p class="eyebrow">Sessions</p>
+  <h2>Ways to learn live</h2>
+  <p class="sub">Grand Rounds and live CE programs are on the Member Portal calendar. Times are Eastern.</p>
+  <div class="certs">
+   <article class="cert" id="grand-rounds">
+    <div class="pace">{STAR} Free · Open to all clinicians</div>
+    <h3>Clinical Grand Rounds</h3>
+    <p>Held the 4th Tuesday of each month, 7:00–8:00 PM ET on Zoom.</p>
+    <ul class="facts"><li><b>4th</b> Tuesday of each month</li><li><b>7–8</b> PM ET on Zoom</li><li><b>1</b> CE hour</li><li><b>Free</b> for all clinicians</li></ul>
+    <p>Earn the 1 CE hour by completing the survey and quiz after the session.</p>
+    <a class="btn" href="{LIVE_CAL}">See upcoming sessions &amp; register</a>
+   </article>
+   <article class="cert" id="weekly-webinar">
+    <div class="pace">{STAR} For NSMG members</div>
+    <h3>NSMG Weekly Webinar</h3>
+    <p>Tuesdays, 12:30–1:00 PM ET, for NSMG members.</p>
+    <ul class="facts"><li><b>Weekly</b> on Tuesdays</li><li><b>30</b> min · 12:30–1:00 PM ET</li></ul>
+    <a class="btn" href="{E(MEMBERSHIP)}">Become a member</a>
+   </article>
+   <article class="cert" id="live-ce-programs">
+    <div class="pace">{STAR} Continuing education</div>
+    <h3>Live CE programs</h3>
+    <p>Live CE programs are listed on the same calendar as Clinical Grand Rounds, with dates, times and CE hours for each program.</p>
+    <a class="btn" href="{LIVE_CAL}">See the live calendar</a>
+   </article>
+   <article class="cert" id="conference">
+    <div class="pace">{STAR} March 5–7, 2027</div>
+    <h3><a href="../national-conference/">2027 National Conference</a></h3>
+    <p>March 5–7, 2027 · Fort Lauderdale, FL. Open to members and non-member doctors.</p>
+    <a class="btn" href="../national-conference/">About the 2027 National Conference</a>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="band cta">
+ <div class="wrap">
+  <h2>Join the next session</h2>
+  <p>Register for Clinical Grand Rounds on the Member Portal calendar, or become a member to join the Weekly Webinar.</p>
+  <div class="btns center"><a class="btn gold" href="{LIVE_CAL}">See upcoming sessions &amp; register</a><a class="btn navy" href="{E(MEMBERSHIP)}">Become a member</a></div>
+ </div>
+</section>'''
+live_ld = {'@context': 'https://schema.org', '@type': 'EventSeries', '@id': LIVE_URL + '#grand-rounds', 'name': 'NSMG Clinical Grand Rounds', 'url': LIVE_URL + '#grand-rounds',
+           'description': 'Free monthly Clinical Grand Rounds for clinicians, held the 4th Tuesday of each month, 7:00–8:00 PM Eastern on Zoom. 1 CE hour, earned by completing the survey and quiz after the session.',
+           'isAccessibleForFree': True, 'eventAttendanceMode': 'https://schema.org/OnlineEventAttendanceMode',
+           'location': {'@type': 'VirtualLocation', 'url': LIVE_CAL}, 'organizer': PROVIDER,
+           'eventSchedule': {'@type': 'Schedule', 'repeatFrequency': 'P1M', 'byDay': 'https://schema.org/Tuesday', 'byMonthWeek': 4,
+                             'startTime': '19:00', 'endTime': '20:00', 'scheduleTimezone': 'America/New_York'},
+           'offers': {'@type': 'Offer', 'url': LIVE_CAL, 'price': '0', 'priceCurrency': 'USD'}}
+live = page('live-ce/index.html', 'Live Sessions & CE | Clinical Grand Rounds and Weekly Webinar | NSMG',
+            'Free Clinical Grand Rounds for all clinicians on the 4th Tuesday of each month, 7–8 PM ET on Zoom (1 CE hour), the NSMG Weekly Webinar for members, live CE programs and the 2027 National Conference.',
+            live_body, [live_ld, crumbs_ld([('Home', SITE + '/'), ('Live & CE', LIVE_URL)])], 'live')
+
 # ---------------------------------------------------------------- ABOUT
 ABOUT_URL = SITE + '/about/'
 about_body = f'''
@@ -712,12 +802,12 @@ not_found = page('404.html', 'Page not found | National Spine Management Group',
 
 # ---------------------------------------------------------------- write
 for p, s in [('index.html', home), ('advanced-imaging-certification/index.html', aic), ('fellowship-in-spine-management/index.html', fs),
-             ('national-conference/index.html', conf), ('about/index.html', about), ('contact/index.html', contact), ('404.html', not_found)]:
+             ('live-ce/index.html', live), ('national-conference/index.html', conf), ('about/index.html', about), ('contact/index.html', contact), ('404.html', not_found)]:
     os.makedirs(os.path.dirname(os.path.join(OUT, p)) or OUT, exist_ok=True)
     open(os.path.join(OUT, p), 'w').write(s)
 
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
-    f'  <url><loc>{SITE}{u}</loc><lastmod>2026-11-27</lastmod></url>\n' for u in ['/', '/advanced-imaging-certification/', '/fellowship-in-spine-management/', '/national-conference/', '/about/', '/contact/']) + '</urlset>\n')
+    f'  <url><loc>{SITE}{u}</loc><lastmod>2026-11-27</lastmod></url>\n' for u in ['/', '/advanced-imaging-certification/', '/fellowship-in-spine-management/', '/live-ce/', '/national-conference/', '/about/', '/contact/']) + '</urlset>\n')
 
 bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'Claude-SearchBot', 'Google-Extended', 'Bingbot', 'Googlebot']
 open(os.path.join(OUT, 'robots.txt'), 'w').write('# National Spine Management Group public site\n# All crawlers, including AI search and assistant crawlers, are welcome.\n\nUser-agent: *\nAllow: /\n\n' + ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in bots) + f'Sitemap: {SITE}/sitemap.xml\n')
@@ -735,6 +825,7 @@ NSMG offers two post-doctoral programs for doctors of chiropractic. Members sign
 
 ## Events
 
+- [Live sessions & CE]({LIVE_URL}): Clinical Grand Rounds is free and open to all clinicians, held the 4th Tuesday of each month, 7:00–8:00 PM Eastern on Zoom; 1 CE hour, earned by completing the survey and quiz after the session. The NSMG Weekly Webinar is on Tuesdays, 12:30–1:00 PM Eastern, for NSMG members. Live CE programs are listed on the same calendar. [See upcoming sessions and register]({LIVE_CAL}).
 - [2027 NSMG National Conference]({CONF_URL}): March 5–7, 2027, Fort Lauderdale, FL. Friday meet-and-greet happy hour 4–6 PM, Saturday full-day session 8:30 AM–5 PM, Sunday morning session 9 AM–12 PM (Eastern). Open to members and non-member doctors. [Register]({CONF_REGISTER}).
 
 ## About
