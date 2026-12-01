@@ -1,6 +1,6 @@
 {
  "source": "Salesforce org nsmgprod (read-only), written by _build/sync_live.py. Hand-written course text goes in _build/on_demand_text.json.",
- "generated": "2026-11-30T19:05:21-05:00",
+ "generated": "2026-11-30T19:14:34-05:00",
  "sessions": [
   {
    "event": "weekly-webinar-december-2026",
@@ -53,7 +53,7 @@
    "title": "AI Enhancements to your EHR",
    "source_title": "AI Enhancements to your EHR",
    "ce_hours": 3,
-   "description": "How chiropractors can use AI tools inside their EMR to speed up documentation while keeping records accurate and compliant.",
+   "description": "How chiropractors can use AI tools inside their EHR to speed up documentation while keeping records accurate and compliant.",
    "image": "images/on-demand/ai-enhancements-to-your-ehr-6283d4c1.jpg"
   },
   {
