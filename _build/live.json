@@ -1,6 +1,6 @@
 {
  "source": "Salesforce org nsmgprod (read-only), written by _build/sync_live.py. Hand-written course text goes in _build/on_demand_text.json.",
- "generated": "2026-11-30T15:10:54-05:00",
+ "generated": "2026-11-30T19:05:21-05:00",
  "sessions": [
   {
    "event": "weekly-webinar-december-2026",
@@ -53,14 +53,14 @@
    "title": "AI Enhancements to your EHR",
    "source_title": "AI Enhancements to your EHR",
    "ce_hours": 3,
-   "description": "",
+   "description": "How chiropractors can use AI tools inside their EMR to speed up documentation while keeping records accurate and compliant.",
    "image": "images/on-demand/ai-enhancements-to-your-ehr-6283d4c1.jpg"
   },
   {
    "title": "Clinical Grand Rounds - June 30, 2026 - Key Referral Language for the MD and Lawyer",
    "source_title": "Clinical Grand Rounds - June 30, 2026 - Key Referral Language for the MD and Lawyer",
    "ce_hours": 1,
-   "description": "",
+   "description": "The language that makes a chiropractic referral clear and credible to medical physicians and attorneys.",
    "image": "images/on-demand/clinical-grand-rounds-june-30-2026-key-referral-language-for-27bcd9b3.jpg"
   },
   {
@@ -74,14 +74,14 @@
    "title": "Lumbar Spine AOMSI - June 2025",
    "source_title": "Lumbar Spine AOMSI - June 2025",
    "ce_hours": 3,
-   "description": "",
+   "description": "Measuring and documenting alteration of motion segment integrity in the lumbar spine using AMA Guides criteria.",
    "image": "images/on-demand/lumbar-spine-aomsi-june-2025-8a692def.jpg"
   },
   {
    "title": "Cervical Spine Impairment Rating",
    "source_title": "Cervical Spine Impairment Rating",
    "ce_hours": 3,
-   "description": "Presentation Outline: AOMSI – Cervical Spine Overview and Measurement Criteria",
+   "description": "Rating cervical spine impairment and AOMSI under the AMA Guides, from imaging to the final report.",
    "image": "images/on-demand/cervical-spine-impairment-rating-b0c79c31.jpg"
   },
   {
