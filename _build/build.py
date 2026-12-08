@@ -368,6 +368,35 @@ PILLARS = [('Educate', 'Train at the academic level', 'Graduate-level spine educ
            ('Document', 'Build records that stand up', 'Diagnosis, imaging and impairment documentation aligned to the standards reviewers use.'),
            ('Connect', 'Earn the referrals', 'Speak the language of attorneys and physicians, and become their first call.'),
            ('Grow', 'Run a practice that scales', 'Practice development for doctors and their teams, with systems your staff can run.')]
+# 2027 National Conference flyer + registration card (same block as the Member Portal homepage).
+# The flyer loads from the portal's public static resource (1600x909).
+CONF_FLYER = 'https://nsmg.my.site.com/nsmg/resource/1795282959000/NSMG_Conference_2027'
+CONF_FLYER_ALT = 'Save the Date: NSMG Conference, Fort Lauderdale, Florida, March 5–7, 2027. Friday meet and greet happy hour 4–6 PM, Saturday full-day session 8:30 AM–5 PM, Sunday morning session 9 AM–12 PM. Open to members and non-member doctors.'
+
+
+def conf_card_html(root=''):
+    return f'''<section class="band confband" id="national-conference" aria-labelledby="conf-card-title">
+ <div class="wrap">
+  <a class="conf-flyer" href="{E(CONF_REGISTER)}"><img src="{E(CONF_FLYER)}" alt="{E(CONF_FLYER_ALT)}" width="1600" height="909" loading="lazy"></a>
+  <div class="conf-card">
+   <div class="conf-date" aria-hidden="true"><span>March</span><b>5–7</b><small>2027</small></div>
+   <div class="conf-body">
+    <p class="conf-kicker">Registration open</p>
+    <h2 id="conf-card-title">2027 NSMG National Conference — Fort Lauderdale, FL</h2>
+    <p>Friday meet-and-greet happy hour · Saturday full-day session · Sunday morning session · Open to members and non-member doctors</p>
+   </div>
+   <div class="conf-actions">
+    <div class="conf-btns">
+     <a class="btn gold" href="{E(CONF_REGISTER)}">Register Now</a>
+     <a class="btn navy" href="{E(CONF_HOTEL)}" target="_blank" rel="noopener">Book Discounted Hotel Room<span class="sr-only"> (opens in a new tab)</span></a>
+    </div>
+    <a class="conf-agenda" href="{E(root)}national-conference/">See the agenda</a>
+   </div>
+  </div>
+ </div>
+</section>'''
+
+
 home_body = f'''
 <section class="hero band">
  <div class="wrap herohome">
@@ -386,6 +415,7 @@ home_body = f'''
  </div>
 </section>
 {live_html(tint=True)}
+{conf_card_html('')}
 <section class="band" id="live">
  <div class="wrap">
   <p class="eyebrow">Live sessions &amp; CE</p>
