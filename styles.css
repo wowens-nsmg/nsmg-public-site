@@ -271,7 +271,9 @@ footer.site-footer { background: #081a31; color: var(--on-navy); border-top: 3px
 footer.site-footer address { font-style: normal; line-height: 1.7; }
 footer.site-footer a { color: #fff; }
 footer.site-footer nav { display: flex; flex-direction: column; gap: 6px; }
-.copy { margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 13px; }
+.copy { margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+.copy .legal { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.copy .legal a { color: inherit; text-decoration: underline; }
 
 /* Responsive */
 @media (max-width: 1100px) {
