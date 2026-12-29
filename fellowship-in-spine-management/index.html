@@ -221,6 +221,7 @@
     </div>
    </details>
    <a href="../live-ce/">Live &amp; CE</a>
+   <a href="../videos/">Videos</a>
    <a href="../national-conference/">Conference</a>
    <a href="../about/">About</a>
    <a href="../contact/">Contact</a>
@@ -368,6 +369,7 @@
    <a href="../advanced-imaging-certification/">Advanced Imaging Certification</a>
    <a href="../fellowship-in-spine-management/">Fellowship in Spine Management</a>
    <a href="../live-ce/">Live &amp; CE</a>
+   <a href="../videos/">Videos from Dr. Owens</a>
    <a href="../national-conference/">2027 National Conference</a>
    <a href="../about/">About Dr. Owens</a>
    <a href="../contact/">Contact</a>
@@ -394,6 +396,22 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.que
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('is-open')){setOpen(false);btn.focus();}});
   document.addEventListener('click',function(e){if(nav.classList.contains('is-open')&&!nav.contains(e.target))setOpen(false);});
 })();
+// Videos: each thumbnail is a link to YouTube. On click (or Enter) it is replaced by the youtube-nocookie player,
+// so nothing loads from YouTube until a visitor asks. The referrer policy matters: without a referrer
+// YouTube refuses to play (Error 153). Without JavaScript the link simply opens the video on YouTube.
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a.vid-play');
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
+  e.preventDefault();
+  var f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(a.getAttribute('data-video'))+'?autoplay=1&rel=0&playsinline=1';
+  f.title=a.getAttribute('data-title')||'YouTube video';
+  f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  f.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+  f.setAttribute('allowfullscreen','');
+  f.className='vid-frame';
+  a.replaceWith(f); f.focus();
+});
 </script>
 </body>
 </html>

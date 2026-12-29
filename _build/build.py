@@ -210,6 +210,72 @@ def courses_ld():
     return out
 
 
+# ---------------------------------------------------------------- VIDEOS (data: _build/videos.json)
+# videos.json is rewritten from the channel's public RSS feed by _build/sync_videos.py (daily GitHub Action).
+VIDEO_DATA = json.load(open(os.path.join(HERE, 'videos.json'))) if os.path.exists(os.path.join(HERE, 'videos.json')) else {'videos': []}
+VIDEOS = VIDEO_DATA['videos']
+VIDEO_TEASER = 3
+VIDEO_NOTE = 'For education only. Not medical or legal advice.'
+PLAY = ('<svg viewBox="0 0 68 48" aria-hidden="true" focusable="false"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6'
+        'C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#0c2340"/>'
+        '<path d="M27 34.5 44.5 24 27 13.5z" fill="#d4a017"/></svg>')
+
+
+def _vtitle(v):
+    return ' '.join(v['title'].split())
+
+
+def _vdate(v):
+    d = _dt.fromisoformat(v['published'])
+    return f'{d:%b} {d.day}, {d.year}'
+
+
+def video_tiles(root, items):
+    """Video tiles in the "New on demand" style. Each thumbnail is a plain link to YouTube; the script in page()
+    swaps it for the youtube-nocookie player on click, so nothing loads from YouTube until a visitor asks."""
+    tiles = ''
+    for v in items:
+        t = _vtitle(v)
+        img = (f'<img src="{root}{E(v["image"])}" alt="" width="480" height="360" loading="lazy">' if v.get('image')
+               else '<span class="od-ph" aria-hidden="true">NSMG</span>')
+        tiles += f'''
+   <li class="od-tile vid-tile">
+    <div class="od-thumb vid-thumb"><a class="vid-play" href="https://www.youtube.com/watch?v={E(v['id'])}" data-video="{E(v['id'])}" data-title="{E(t)}">{img}<span class="vid-btn">{PLAY}</span><span class="sr-only">Play video: {E(t)}</span></a></div>
+    <div class="od-body">
+     <h3>{E(t)}</h3><time class="vid-date" datetime="{E(v['published'])}">{_vdate(v)}</time>
+    </div>
+   </li>'''
+    return f'<ul class="od-grid vid-grid">{tiles}\n  </ul>'
+
+
+def videos_html(root, tint=False):
+    """The 3 newest videos, for the home, Live & CE and About pages. Empty string when there are none."""
+    if not VIDEOS:
+        return ''
+    return f'''
+<section class="band{' tintband' if tint else ''}" id="videos" aria-labelledby="videos-title">
+ <div class="wrap">
+  <p class="eyebrow">Videos</p>
+  <h2 id="videos-title">Videos from Dr. Owens</h2>
+  <p class="sub">Talks, interviews and Grand Rounds clips from Dr. William J. Owens Jr. on YouTube.</p>
+  {video_tiles(root, VIDEOS[:VIDEO_TEASER])}
+  <p class="vid-note">{VIDEO_NOTE}</p>
+  <p class="vid-more"><a href="{root}videos/">See all videos <span aria-hidden="true">→</span></a></p>
+ </div>
+</section>'''
+
+
+def videos_ld(items):
+    """schema.org VideoObject for each video shown (Google: name, thumbnailUrl and uploadDate required)."""
+    return [{'@context': 'https://schema.org', '@type': 'VideoObject', 'name': _vtitle(v),
+             'thumbnailUrl': [SITE + '/' + v['image']] if v.get('image') else [f'https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg'],
+             'uploadDate': v['published'], 'embedUrl': f'https://www.youtube.com/embed/{v["id"]}',
+             'url': f'https://www.youtube.com/watch?v={v["id"]}', 'inLanguage': 'en',
+             'author': {'@type': 'Person', 'name': 'William J. Owens Jr., DC, FSBT', 'url': SITE + '/about/'},
+             'publisher': {'@type': 'Organization', 'name': ORG, 'url': SITE + '/', 'logo': {'@type': 'ImageObject', 'url': SITE + '/images/nsmg-logo.png'}}}
+            for v in items]
+
+
 def ld(obj):
     return '<script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, indent=1) + '\n</script>'
 
@@ -299,6 +365,7 @@ def page(path, title, desc, body, lds, active='', not_found=False):
     </div>
    </details>
    <a href="{root}live-ce/"{cur('live')}>Live &amp; CE</a>
+   <a href="{root}videos/"{cur('videos')}>Videos</a>
    <a href="{root}national-conference/"{cur('conf')}>Conference</a>
    <a href="{root}about/"{cur('about')}>About</a>
    <a href="{root}contact/"{cur('contact')}>Contact</a>
@@ -328,6 +395,7 @@ def page(path, title, desc, body, lds, active='', not_found=False):
    <a href="{root}advanced-imaging-certification/">Advanced Imaging Certification</a>
    <a href="{root}fellowship-in-spine-management/">Fellowship in Spine Management</a>
    <a href="{root}live-ce/">Live &amp; CE</a>
+   <a href="{root}videos/">Videos from Dr. Owens</a>
    <a href="{root}national-conference/">2027 National Conference</a>
    <a href="{root}about/">About Dr. Owens</a>
    <a href="{root}contact/">Contact</a>
@@ -354,6 +422,22 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')document.qu
   document.addEventListener('keydown',function(e){{if(e.key==='Escape'&&nav.classList.contains('is-open')){{setOpen(false);btn.focus();}}}});
   document.addEventListener('click',function(e){{if(nav.classList.contains('is-open')&&!nav.contains(e.target))setOpen(false);}});
 }})();
+// Videos: each thumbnail is a link to YouTube. On click (or Enter) it is replaced by the youtube-nocookie player,
+// so nothing loads from YouTube until a visitor asks. The referrer policy matters: without a referrer
+// YouTube refuses to play (Error 153). Without JavaScript the link simply opens the video on YouTube.
+document.addEventListener('click',function(e){{
+  var a=e.target.closest&&e.target.closest('a.vid-play');
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
+  e.preventDefault();
+  var f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(a.getAttribute('data-video'))+'?autoplay=1&rel=0&playsinline=1';
+  f.title=a.getAttribute('data-title')||'YouTube video';
+  f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  f.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+  f.setAttribute('allowfullscreen','');
+  f.className='vid-frame';
+  a.replaceWith(f); f.focus();
+}});
 </script>
 </body>
 </html>
@@ -436,6 +520,7 @@ home_body = f'''
  </div>
 </section>
 {on_demand_html('', tint=True)}
+{videos_html('')}
 
 <section class="band">
  <div class="wrap">
@@ -484,7 +569,7 @@ home_body = f'''
 
 home = page('index.html', 'National Spine Management Group | Leaders in Academic Spinal Care',
             'National Spine Management Group: spine-focused chiropractic training with free monthly Clinical Grand Rounds, live and on-demand CE, the Advanced Imaging Certification and the Fellowship.',
-            home_body, [ORG_LD, {'@context': 'https://schema.org', '@type': 'WebSite', 'name': ORG, 'url': SITE + '/', 'publisher': {'@id': SITE + '/#organization'}}, *sessions_ld(), *courses_ld(),
+            home_body, [ORG_LD, {'@context': 'https://schema.org', '@type': 'WebSite', 'name': ORG, 'url': SITE + '/', 'publisher': {'@id': SITE + '/#organization'}}, *sessions_ld(), *courses_ld(), *videos_ld(VIDEOS[:VIDEO_TEASER]),
                         crumbs_ld([('Home', SITE + '/')])], 'home')
 
 # ---------------------------------------------------------------- IMAGING
@@ -879,6 +964,7 @@ live_body = f'''
  </div>
 </section>
 {on_demand_html('../', tint=True)}
+{videos_html('../')}
 <section class="band cta">
  <div class="wrap">
   <h2>Join the next session</h2>
@@ -895,7 +981,7 @@ live_ld = {'@context': 'https://schema.org', '@type': 'EventSeries', '@id': LIVE
            'offers': {'@type': 'Offer', 'url': LIVE_CAL, 'price': '0', 'priceCurrency': 'USD'}}
 live = page('live-ce/index.html', 'Live Sessions & CE | Clinical Grand Rounds and Weekly Webinar | NSMG',
             'Upcoming NSMG live sessions: free monthly Clinical Grand Rounds on Zoom (1 CE hour), live CE programs, the members-only Weekly Webinar and on-demand CE courses.',
-            live_body, [live_ld, *sessions_ld(), *courses_ld(), crumbs_ld([('Home', SITE + '/'), ('Live & CE', LIVE_URL)])], 'live')
+            live_body, [live_ld, *sessions_ld(), *courses_ld(), *videos_ld(VIDEOS[:VIDEO_TEASER]), crumbs_ld([('Home', SITE + '/'), ('Live & CE', LIVE_URL)])], 'live')
 
 # ---------------------------------------------------------------- ABOUT
 ABOUT_URL = SITE + '/about/'
@@ -929,6 +1015,7 @@ about_body = f'''
   <p class="sub">Dr. Owens provides medico-legal consulting and testifies in court on spine injury.</p>
  </div>
 </section>
+{videos_html('../')}
 
 <section class="band tintband cta">
  <div class="wrap">
@@ -946,7 +1033,7 @@ person_ld = {'@context': 'https://schema.org', '@type': 'Person', '@id': ABOUT_U
              'knowsAbout': ['Spine injury', 'Spine imaging', 'Medico-legal consulting', 'Interprofessional spine management']}
 about = page('about/index.html', 'William J. Owens Jr., DC, FSBT | About National Spine Management Group',
              'About Dr. William J. Owens Jr., DC, FSBT: President & CEO of National Spine Management Group, 28 years treating spine injury in Buffalo, and director of the Fellowship in Spine Management and the Advanced Imaging Certification.',
-             about_body, [person_ld, crumbs_ld([('Home', SITE + '/'), ('About', ABOUT_URL)])], 'about')
+             about_body, [person_ld, *videos_ld(VIDEOS[:VIDEO_TEASER]), crumbs_ld([('Home', SITE + '/'), ('About', ABOUT_URL)])], 'about')
 
 # ---------------------------------------------------------------- CONTACT
 CONTACT_URL = SITE + '/contact/'
@@ -986,6 +1073,49 @@ contact = page('contact/index.html', 'Contact | National Spine Management Group'
                'Contact National Spine Management Group: 1275 Main Street, Suite 110, Buffalo, NY 14209 · 716-228-3847. Offices in Buffalo, NY and Lehi, UT. Book a call with our team.',
                contact_body, [contact_ld, crumbs_ld([('Home', SITE + '/'), ('Contact', CONTACT_URL)])], 'contact')
 
+# ---------------------------------------------------------------- VIDEOS PAGE
+VIDEOS_URL = SITE + '/videos/'
+videos_body = f'''
+<section class="hero band">
+ <div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../">Home</a> › Videos</nav>
+  <p class="kicker">Videos</p>
+  <h1>Videos from Dr. Owens</h1>
+  <p class="lede">Talks, interviews and Grand Rounds clips from Dr. William J. Owens Jr., DC, FSBT, President &amp; CEO of National Spine Management Group.</p>
+  <div class="btns"><a class="btn gold" href="{YOUTUBE}" target="_blank" rel="noopener">Visit the YouTube channel<span class="sr-only"> (opens in a new tab)</span></a><a class="btn ghost" href="../live-ce/">Live sessions &amp; CE</a></div>
+ </div>
+</section>
+
+<section class="band tintband" aria-label="All videos">
+ <div class="wrap">
+  {video_tiles('../', VIDEOS) if VIDEOS else '<p class="sub">New videos are on the way. In the meantime, visit the YouTube channel.</p>'}
+  <p class="vid-note">{VIDEO_NOTE}</p>
+  <p class="vid-more"><a href="{YOUTUBE}" target="_blank" rel="noopener">See every video on YouTube<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">→</span></a></p>
+ </div>
+</section>
+
+<section class="band cta">
+ <div class="wrap">
+  <h2>Learn live with NSMG</h2>
+  <p>Clinical Grand Rounds is free and open to all clinicians, with 1 CE hour.</p>
+  <div class="btns center"><a class="btn gold" href="{LIVE_CAL}">See upcoming sessions &amp; register</a><a class="btn navy" href="{SCHED}">Schedule a Consultation</a></div>
+ </div>
+</section>'''
+videos_page = page('videos/index.html', 'Videos from Dr. Owens | National Spine Management Group',
+                   'Videos from Dr. William J. Owens Jr., DC, FSBT, of National Spine Management Group: talks, interviews and Clinical Grand Rounds clips on spine care.',
+                   videos_body, [{'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Videos from Dr. Owens', 'url': VIDEOS_URL,
+                                  'publisher': {'@id': SITE + '/#organization'}}, *videos_ld(VIDEOS),
+                                 crumbs_ld([('Home', SITE + '/'), ('Videos', VIDEOS_URL)])], 'videos')
+
+# ---------------------------------------------------------------- PRIVACY POLICY, TERMS OF SERVICE
+# The legal text lives in _build/legal/<slug>.html (the page body only); the build adds the shared header and footer.
+LEGAL = [('privacy-policy', 'Privacy Policy', 'How National Spine Management Group collects, uses and protects information, including mobile numbers and text message (SMS) consent.'),
+         ('terms-of-service', 'Terms of Service', 'Terms of Service for National Spine Management Group, including the SMS Messaging Terms for NSMG text messages.')]
+LEGAL_LASTMOD = '2026-12-23'
+legal_pages = [(f'{slug}/index.html', page(f'{slug}/index.html', f'{name} | {ORG}', desc, open(os.path.join(HERE, 'legal', f'{slug}.html')).read().rstrip('\n'),
+                                           [crumbs_ld([('Home', SITE + '/'), (name, f'{SITE}/{slug}/')])]))
+               for slug, name, desc in LEGAL]
+
 # ---------------------------------------------------------------- 404
 nf_body = f'''
 <section class="hero band">
@@ -1012,16 +1142,22 @@ not_found = page('404.html', 'Page not found | National Spine Management Group',
 
 # ---------------------------------------------------------------- write
 for p, s in [('index.html', home), ('advanced-imaging-certification/index.html', aic), ('fellowship-in-spine-management/index.html', fs),
-             ('live-ce/index.html', live), ('national-conference/index.html', conf), ('about/index.html', about), ('contact/index.html', contact), ('404.html', not_found)]:
+             ('live-ce/index.html', live), ('national-conference/index.html', conf), ('about/index.html', about), ('contact/index.html', contact), ('videos/index.html', videos_page), ('404.html', not_found), *legal_pages]:
     os.makedirs(os.path.dirname(os.path.join(OUT, p)) or OUT, exist_ok=True)
     open(os.path.join(OUT, p), 'w').write(s)
 
+VIDEO_LASTMOD = VIDEOS[0]['published'][:10] if VIDEOS else '2026-12-29'
+LASTMOD = {'/': LIVE_DATA['generated'][:10], '/live-ce/': LIVE_DATA['generated'][:10], '/videos/': VIDEO_LASTMOD,
+           '/privacy-policy/': LEGAL_LASTMOD, '/terms-of-service/': LEGAL_LASTMOD}
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
-    f'  <url><loc>{SITE}{u}</loc><lastmod>{LIVE_DATA["generated"][:10] if u in ("/", "/live-ce/") else "2026-11-27"}</lastmod></url>\n' for u in ['/', '/advanced-imaging-certification/', '/fellowship-in-spine-management/', '/live-ce/', '/national-conference/', '/about/', '/contact/']) + '</urlset>\n')
+    f'  <url><loc>{SITE}{u}</loc><lastmod>{LASTMOD.get(u, "2026-11-27")}</lastmod></url>\n'
+    for u in ['/', '/advanced-imaging-certification/', '/fellowship-in-spine-management/', '/live-ce/', '/videos/', '/national-conference/', '/about/', '/contact/',
+              '/privacy-policy/', '/terms-of-service/']) + '</urlset>\n')
 
 bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'Claude-SearchBot', 'Google-Extended', 'Bingbot', 'Googlebot']
 open(os.path.join(OUT, 'robots.txt'), 'w').write('# National Spine Management Group public site\n# All crawlers, including AI search and assistant crawlers, are welcome.\n\nUser-agent: *\nAllow: /\n\n' + ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in bots) + f'Sitemap: {SITE}/sitemap.xml\n')
 
+VIDEO_LLMS = ''.join(f'  - [{_vtitle(v)}](https://www.youtube.com/watch?v=' + v['id'] + f') ({_vdate(v)})\n' for v in VIDEOS)
 open(os.path.join(OUT, 'llms.txt'), 'w').write(f'''# National Spine Management Group (NSMG)
 
 > Leaders in Academic Spinal Care. The complete system for spine-focused chiropractic practice: clinical training, documentation that holds up to scrutiny, and referral relationships with attorneys and physicians, taught as one system by National Spine Management Group.
@@ -1038,6 +1174,10 @@ NSMG offers two post-doctoral programs for doctors of chiropractic. Members sign
 - [Live sessions & CE]({LIVE_URL}): Clinical Grand Rounds is free and open to all clinicians, held monthly (usually the 4th Tuesday), 7:00–8:00 PM Eastern on Zoom; 1 CE hour, earned by completing the survey and quiz after the session. The NSMG Weekly Webinar is on Tuesdays, 12:30–1:00 PM Eastern, for NSMG members. Live CE programs are listed on the same calendar. [See upcoming sessions and register]({LIVE_CAL}).
 - [2027 NSMG National Conference]({CONF_URL}): March 5–7, 2027, Fort Lauderdale, FL. Friday meet-and-greet happy hour 4–6 PM, Saturday full-day session 8:30 AM–5 PM, Sunday morning session 9 AM–12 PM (Eastern). Open to members and non-member doctors. [Register]({CONF_REGISTER}).
 
+## Videos
+
+- [Videos from Dr. Owens]({VIDEOS_URL}): talks, interviews and Clinical Grand Rounds clips from Dr. William J. Owens Jr. on YouTube ({YOUTUBE}). For education only; not medical or legal advice.
+{VIDEO_LLMS}
 ## About
 
 - [William J. Owens Jr., DC, FSBT]({ABOUT_URL}): President & CEO of National Spine Management Group since 2020. 28 years treating spine injury in Buffalo; still practicing at Greater Buffalo Accident and Injury Chiropractic. Directs the Fellowship in Spine Management, the Spine Management Residency Program and the Advanced Imaging Certification. Adjunct faculty, Parker University MS in Interprofessional Spine Management; the only chiropractor to complete the Royal College of Physicians Certified Physician Educator Program. Medico-legal consulting and court testimony. Author of a 2026 peer-reviewed North American Spine Society Journal study and IEEE engineering-in-medicine papers. [LinkedIn]({LINKEDIN}).

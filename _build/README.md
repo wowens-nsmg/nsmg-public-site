@@ -44,3 +44,27 @@ keyed by the course title the script prints; the script never overwrites that fi
 
 You can also edit `live.json` by hand and run `python3 _build/build.py`. The Grand Rounds schedule wording
 used across the site is `GR_WHEN` in `build.py`.
+
+## Videos from Dr. Owens (daily, automatic)
+
+The /videos/ page and the "Videos from Dr. Owens" rows on the home, Live & CE and About pages come from
+`_build/videos.json`, which `_build/sync_videos.py` refreshes from the channel's public YouTube feed
+(https://www.youtube.com/@DrWilliamOwens). The GitHub Action `.github/workflows/sync-videos.yml` runs it
+every day and on demand (Actions tab > Sync YouTube videos > Run workflow); when the list changed it
+rebuilds and commits to main, then asks GitHub Pages to publish. No secrets are used.
+
+    python3 _build/sync_videos.py      # exit 0 = no change, 10 = changed, 75 = feed down (nothing changed)
+    NSMG_CONTACT_EMAIL='address shown on the site' python3 _build/build.py
+
+- Public videos only. The feed holds the 15 newest; older videos already saved are kept while YouTube
+  still shows them publicly, and dropped once they are private or deleted.
+- To keep a video off the site, add its id (the part after `watch?v=`) to `_build/videos_hide.json`,
+  e.g. `["oUlR39yttcU"]`, then run the sync and build (or the Action).
+- Thumbnails are saved to `images/videos/`. The player loads only when a visitor clicks, from
+  youtube-nocookie.com, with referrerpolicy="strict-origin-when-cross-origin" (YouTube refuses to play
+  without a referrer: Error 153). Without JavaScript each thumbnail is a plain link to YouTube.
+
+## Privacy Policy and Terms of Service
+
+Their text lives in `_build/legal/privacy-policy.html` and `_build/legal/terms-of-service.html` (page body only).
+Edit those files, not the pages; the build adds the shared header and footer and lists both in sitemap.xml.
