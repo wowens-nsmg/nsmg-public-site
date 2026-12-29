@@ -1154,6 +1154,14 @@ open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding=
     for u in ['/', '/advanced-imaging-certification/', '/fellowship-in-spine-management/', '/live-ce/', '/videos/', '/national-conference/', '/about/', '/contact/',
               '/privacy-policy/', '/terms-of-service/']) + '</urlset>\n')
 
+# Public video list for the NSMG Member Portal's "Videos from Dr. Owens" component (read in the browser;
+# GitHub Pages serves it with Access-Control-Allow-Origin: *). Absolute URLs, newest first.
+json.dump({'channel': YOUTUBE, 'page': SITE + '/videos/', 'note': VIDEO_NOTE,
+           'videos': [{'id': v['id'], 'title': _vtitle(v), 'published': v['published'], 'date': _vdate(v),
+                       'image': (SITE + '/' + v['image']) if v.get('image') else f'https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg'}
+                      for v in VIDEOS]},
+          open(os.path.join(OUT, 'videos.json'), 'w'), ensure_ascii=False, indent=1)
+
 bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'Claude-SearchBot', 'Google-Extended', 'Bingbot', 'Googlebot']
 open(os.path.join(OUT, 'robots.txt'), 'w').write('# National Spine Management Group public site\n# All crawlers, including AI search and assistant crawlers, are welcome.\n\nUser-agent: *\nAllow: /\n\n' + ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in bots) + f'Sitemap: {SITE}/sitemap.xml\n')
 

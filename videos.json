@@ -1,0 +1,42 @@
+{
+ "channel": "https://www.youtube.com/@DrWilliamOwens",
+ "page": "https://www.nationalspinemanagement.com/videos/",
+ "note": "For education only. Not medical or legal advice.",
+ "videos": [
+  {
+   "id": "oUlR39yttcU",
+   "title": "What Is a Chiropractic Adjustment?",
+   "published": "2023-02-14T16:46:46+00:00",
+   "date": "Feb 14, 2023",
+   "image": "https://www.nationalspinemanagement.com/images/videos/oUlR39yttcU.jpg"
+  },
+  {
+   "id": "RDBGFzymBas",
+   "title": "What IS Chiropractic?",
+   "published": "2023-02-14T16:40:22+00:00",
+   "date": "Feb 14, 2023",
+   "image": "https://www.nationalspinemanagement.com/images/videos/RDBGFzymBas.jpg"
+  },
+  {
+   "id": "G4Nrs8An6G8",
+   "title": "GRAND ROUNDS INTRODUCTION",
+   "published": "2023-01-29T15:28:46+00:00",
+   "date": "Jan 29, 2023",
+   "image": "https://www.nationalspinemanagement.com/images/videos/G4Nrs8An6G8.jpg"
+  },
+  {
+   "id": "73w2FPPUoUI",
+   "title": "NSMG 2023 - Dr Edwards, Dr Lee & Nina Bradley",
+   "published": "2023-01-29T15:11:17+00:00",
+   "date": "Jan 29, 2023",
+   "image": "https://www.nationalspinemanagement.com/images/videos/73w2FPPUoUI.jpg"
+  },
+  {
+   "id": "cyp1SoMLHf0",
+   "title": "Fellowship Interview - Dr. David Ginsberg (IL)",
+   "published": "2023-01-28T17:02:45+00:00",
+   "date": "Jan 28, 2023",
+   "image": "https://www.nationalspinemanagement.com/images/videos/cyp1SoMLHf0.jpg"
+  }
+ ]
+}
