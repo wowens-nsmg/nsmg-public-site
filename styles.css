@@ -406,3 +406,13 @@ footer.site-footer nav { display: flex; flex-direction: column; gap: 6px; }
 .legaltext { max-width: 820px; }
 .legaltext h2 { margin: 32px 0 10px; font-size: 24px; }
 .legaltext p, .legaltext li { line-height: 1.6; }
+
+/* Dr. Owens on YouTube and LinkedIn: icons in the header bar; text links inside the small-screen menu */
+.social-icons { display: inline-flex; align-items: center; gap: 8px; }
+.social-icons a { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); color: #fff; }
+.social-icons a:hover { color: var(--navy); background: var(--gold); border-color: var(--gold); }
+.nav-links > a.nav-social { display: none; }
+@media (max-width: 560px) {
+  .js .social-icons { display: none; }
+  .js .nav-links > a.nav-social { display: block; }
+}

@@ -11,6 +11,7 @@ SITE = 'https://www.nationalspinemanagement.com'
 PORTAL = 'https://nsmg.my.site.com/nsmg/s/'
 LOGIN = 'https://nsmg.my.site.com/nsmg/s/login'
 SCHED = 'https://nsmg.my.site.com/schedule/s/flow/CreateAppointment'
+YOUTUBE = 'https://www.youtube.com/@DrWilliamOwens'
 AIC_PORTAL = 'https://nsmg.my.site.com/nsmg/s/advanced-imaging-certification'
 FS_PORTAL = 'https://nsmg.my.site.com/nsmg/s/fellowship-in-spine-management'
 # Live sessions: the portal's ILT calendar (Grand Rounds, Weekly Webinar, live CE), and the General Membership
@@ -302,7 +303,10 @@ def page(path, title, desc, body, lds, active='', not_found=False):
    <a href="{root}about/"{cur('about')}>About</a>
    <a href="{root}contact/"{cur('contact')}>Contact</a>
    <a href="{PORTAL}">Member Portal</a>
+   <a class="nav-social" href="{YOUTUBE}" target="_blank" rel="noopener">Dr. Owens on YouTube</a>
+   <a class="nav-social" href="{LINKEDIN}" target="_blank" rel="noopener">Dr. Owens on LinkedIn</a>
    </div>
+   <span class="social-icons"><a href="{YOUTUBE}" target="_blank" rel="noopener" aria-label="Dr. Owens on YouTube" title="Dr. Owens on YouTube"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg></a><a href="{LINKEDIN}" target="_blank" rel="noopener" aria-label="Dr. Owens on LinkedIn" title="Dr. Owens on LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a></span>
    <a class="btn gold sm" href="{LOGIN}">Member Login</a>
   </nav>
  </div>
@@ -330,6 +334,8 @@ def page(path, title, desc, body, lds, active='', not_found=False):
    <a href="{PORTAL}">Member Portal</a>
    <a href="{LOGIN}">Member Login</a>
    <a href="{SCHED}">Schedule a Consultation</a>
+   <a href="{YOUTUBE}" target="_blank" rel="noopener">Dr. Owens on YouTube</a>
+   <a href="{LINKEDIN}" target="_blank" rel="noopener">Dr. Owens on LinkedIn</a>
   </nav>
  </div>
  <div class="wrap copy">© National Spine Management Group<span class="legal"><a href="{root}privacy-policy/">Privacy Policy</a><a href="{root}terms-of-service/">Terms of Service</a><a href="https://nsmg.my.site.com/nsmg/s/text-alerts">Text Alerts</a></span></div>
@@ -932,7 +938,7 @@ about_body = f'''
  </div>
 </section>'''
 person_ld = {'@context': 'https://schema.org', '@type': 'Person', '@id': ABOUT_URL + '#person', 'name': 'William J. Owens Jr.', 'honorificSuffix': 'DC, FSBT',
-             'url': ABOUT_URL, 'sameAs': [LINKEDIN], 'jobTitle': 'President & CEO',
+             'url': ABOUT_URL, 'sameAs': [LINKEDIN, YOUTUBE], 'jobTitle': 'President & CEO',
              'worksFor': {'@type': 'EducationalOrganization', '@id': SITE + '/#organization', 'name': ORG, 'url': SITE + '/'},
              'description': 'President & CEO of National Spine Management Group since 2020; 28 years treating spine injury in Buffalo; directs the Fellowship in Spine Management, the Spine Management Residency Program and the Advanced Imaging Certification.',
              'affiliation': [{'@type': 'CollegeOrUniversity', 'name': 'Parker University'}],
